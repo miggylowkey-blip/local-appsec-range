@@ -1,0 +1,24 @@
+services:
+  range:
+    build: .
+    ports:
+      - "127.0.0.1:8088:8088"
+    environment:
+      APPSEC_ALLOW_CONTAINER_BIND: "1"
+    command: ["appsec-range", "--host", "0.0.0.0", "--port", "8088", "--db", "/data/lab.sqlite"]
+    volumes:
+      - range_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "3"
+
+volumes:
+  range_data:
